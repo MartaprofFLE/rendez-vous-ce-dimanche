@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission A2 : « On sort ce week-end ? » 💬</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF per generar l'únic dossier final individual en PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Tipografia Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Fons subtil estil missatgeria per al Bloc 1 */
+    .wa-pattern {
+      background-color: #efeae2;
+      background-image: radial-gradient(#d5cfc7 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    /* Transició suau en canviar de pestanya */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-panel {
+      display: none;
+    }
+    /* Protecció visual de selecció al text model */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* Millora d'accessibilitat de focus */
+    :focus-visible {
+      outline: 3px solid #0d9488;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased p-3 sm:p-5 md:p-6 min-h-screen">
+
+  <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+
+    <!-- CAPÇALERA -->
+    <header class="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-700 text-white px-5 py-6 sm:px-8 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Mission A2 : « On sort ce week-end ? » 💬</h1>
+        <p class="text-sm text-teal-100 mt-1 font-medium">Français A2 • Travail individuel • Organisation de loisirs</p>
+      </div>
+      <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/30 px-3.5 py-1.5 rounded-full text-xs font-semibold" role="status" aria-live="polite">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.3)]" aria-hidden="true"></span>
+        <span>Autodesat activat ✓</span>
+      </div>
+    </header>
+
+    <!-- BARRA D'AVÍS I SELECTOR GLOBAL D'ALUMNA -->
+    <div class="bg-amber-50 border-b border-amber-200 px-5 py-3 sm:px-8 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 text-sm text-amber-950 font-medium max-w-2xl">
+        <span aria-hidden="true">📢</span>
+        <span><strong>IMPORTANT :</strong> Selecciona el teu nom, completa les 5 activitats del <strong>Bloc 2</strong>, redacta la teva missió final al <strong>Bloc 3</strong> i descarrega el teu <strong>PDF únic</strong> per al Google Classroom.</span>
+      </div>
+      <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-amber-300 shadow-sm">
+        <label for="globalStudentSelect" class="text-xs font-bold text-teal-900 whitespace-nowrap">👤 Alumna :</label>
+        <select id="globalStudentSelect" onchange="onStudentChange(this.value)" class="text-sm font-bold text-teal-900 bg-transparent focus:outline-none cursor-pointer pr-1">
+          <option value="Júlia">Júlia</option>
+          <option value="Sònia">Sònia</option>
+          <option value="Clàudia">Clàudia</option>
+          <option value="Vinyet">Vinyet</option>
+          <option value="Berta">Berta</option>
+          <option value="Ona">Ona</option>
+          <option value="Jana">Jana</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓ PER PESTANYES ACCESSIBLES -->
+    <nav class="flex bg-slate-50 border-b border-slate-200 px-2 sm:px-5 overflow-x-auto gap-1" role="tablist" aria-label="Seccions de la Situació d'Aprenentatge">
+      <button type="button" role="tab" id="btn-tab-instruccions" aria-selected="true" aria-controls="tab-instruccions" onclick="switchTab('tab-instruccions')" class="tab-btn px-4 py-3.5 text-sm font-bold whitespace-nowrap border-b-[3px] border-emerald-500 bg-white text-teal-900 transition-colors min-h-[48px] rounded-t-lg">
+        📌 Instruccions
+      </button>
+      <button type="button" role="tab" id="btn-tab-bloc1" aria-selected="false" aria-controls="tab-bloc1" onclick="switchTab('tab-bloc1')" class="tab-btn px-4 py-3.5 text-sm font-semibold whitespace-nowrap border-b-[3px] border-transparent text-slate-600 hover:text-teal-900 hover:bg-teal-50/50 transition-colors min-h-[48px] rounded-t-lg">
+        🌐 Bloc 1: Document & Outils
+      </button>
+      <button type="button" role="tab" id="btn-tab-bloc2" aria-selected="false" aria-controls="tab-bloc2" onclick="switchTab('tab-bloc2')" class="tab-btn px-4 py-3.5 text-sm font-semibold whitespace-nowrap border-b-[3px] border-transparent text-slate-600 hover:text-teal-900 hover:bg-teal-50/50 transition-colors min-h-[48px] rounded-t-lg">
+        📄 Bloc 2: Activités A2 (5 act.)
+      </button>
+      <button type="button" role="tab" id="btn-tab-bloc3" aria-selected="false" aria-controls="tab-bloc3" onclick="switchTab('tab-bloc3')" class="tab-btn px-4 py-3.5 text-sm font-semibold whitespace-nowrap border-b-[3px] border-transparent text-slate-600 hover:text-teal-900 hover:bg-teal-50/50 transition-colors min-h-[48px] rounded-t-lg">
+        ✍️ Bloc 3: Mission Finale & PDF
+      </button>
+    </nav>
+
+    <!-- CONTINGUT PRINCIPAL -->
+    <main class="p-5 sm:p-8">
+
+      <!-- ================================================================= -->
+      <!-- PESTANYA 1: INSTRUCCIONS BILINGÜES                                -->
+      <!-- ================================================================= -->
+      <section id="tab-instruccions" class="tab-panel active" role="tabpanel" aria-labelledby="btn-tab-instruccions">
+        <h2 class="text-lg sm:text-xl font-extrabold text-teal-900 pb-2.5 mb-5 border-b-2 border-slate-200">
+          📌 Mode d'emploi / Instruccions de treball
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <!-- Català -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+            <h3 class="text-base font-extrabold text-teal-900 mb-3">📖 Passos a seguir (Català)</h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="bg-white p-3 rounded-lg border border-slate-200/70">
+                <strong>1️⃣ Tria el teu nom :</strong> Selecciona'l al desplegable superior perquè tota la feina quedi desada automàticament al teu nom.
+              </li>
+              <li class="bg-white p-3 rounded-lg border border-slate-200/70">
+                <strong>2️⃣ Bloc 1 (Consulta) :</strong> Llegeix amb atenció la conversa de WhatsApp de nivell A2 i consulta la <em>Boîte à outils 🗣️</em>.
+              </li>
+              <li class="bg-white p-3 rounded-lg border border-slate-200/70">
+                <strong>3️⃣ Bloc 2 (5 activitats individuals) :</strong> Resol les 5 activitats de comprensió, vocabulari, gramàtica A2 i preparació.
+              </li>
+              <li class="bg-white p-3 rounded-lg border border-slate-200/70">
+                <strong>4️⃣ Bloc 3 (Missió final i PDF) :</strong> Redacta la teva resposta completa (mínim 60 paraules) i descarrega l'<strong>únic PDF final</strong> per penjar-lo al Google Classroom.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Francès -->
+          <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5">
+            <h3 class="text-base font-extrabold text-teal-900 mb-3">🇫🇷 Étapes à suivre (Français)</h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="bg-white p-3 rounded-lg border border-emerald-200/70">
+                <strong>1️⃣ Choisis ton prénom :</strong> Sélectionne-le en haut de la page pour enregistrer automatiquement ton travail.
+              </li>
+              <li class="bg-white p-3 rounded-lg border border-emerald-200/70">
+                <strong>2️⃣ Bloc 1 (Consultation) :</strong> Lis attentivement la conversation WhatsApp (niveau A2) et consulte la <em>Boîte à outils 🗣️</em>.
+              </li>
+              <li class="bg-white p-3 rounded-lg border border-emerald-200/70">
+                <strong>3️⃣ Bloc 2 (5 activités individuelles) :</strong> Fais les 5 exercices de compréhension, vocabulaire, grammaire A2 et brouillon.
+              </li>
+              <li class="bg-white p-3 rounded-lg border border-emerald-200/70">
+                <strong>4️⃣ Bloc 3 (Mission finale et PDF) :</strong> Rédige ta réponse complète (minimum 60 mots) et télécharge ton <strong>seul dossier PDF</strong> pour Google Classroom.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 text-sm text-blue-950">
+          <strong class="block text-base mb-1">📄 Un únic dossier PDF per al Google Classroom</strong>
+          Totes les teves respostes es desen automàticament al navegador. Quan acabis el Bloc 3, només hauràs de prémer un botó per obtenir un únic PDF ordenat amb les teves 5 activitats i la redacció final.
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PESTANYA 2: BLOC 1 (DOCUMENT AUTÈNTIC A2 + BOÎTE À OUTILS)        -->
+      <!-- ================================================================= -->
+      <section id="tab-bloc1" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-bloc1">
+        <h2 class="text-lg sm:text-xl font-extrabold text-teal-900 pb-2.5 mb-5 border-b-2 border-slate-200">
+          🌐 BLOC 1 : Conversation WhatsApp « Les Copines 🔥 » & Boîte à outils (A2)
+        </h2>
+
+        <!-- Simulació de mòbil (protegida contra còpia silenciosament) -->
+        <div id="modelDocument" class="wa-pattern rounded-xl border border-slate-300 overflow-hidden mb-6 no-select">
+          <div class="bg-teal-900 text-white px-5 py-3 flex items-center justify-between flex-wrap gap-2">
+            <span class="font-bold text-sm sm:text-base">🔥 Groupe « Les Copines 🔥 » (Lina, Chloé, Inès)</span>
+            <span class="text-xs font-semibold text-emerald-300">En ligne</span>
+          </div>
+
+          <div class="p-4 sm:p-5 flex flex-col gap-3">
+            <div class="bg-white/95 text-slate-700 text-xs sm:text-sm text-center px-4 py-2.5 rounded-xl self-center max-w-2xl shadow-sm">
+              <strong>Contexte :</strong> C'est vendredi à 17h30. Lina, Chloé et Inès discutent sur WhatsApp pour raconter leur semaine et organiser leur week-end.
+            </div>
+
+            <!-- Missatge 1 -->
+            <div class="bg-white border-l-4 border-rose-500 rounded-xl p-3.5 max-w-[90%] sm:max-w-[80%] shadow-sm text-sm">
+              <span class="block text-xs font-bold text-rose-700 mb-1">Lina (17:32)</span>
+              Coucou les filles ! Enfin le week-end ! 😍 Cette semaine était super longue : hier, j'ai passé deux examens et j'ai révisé jusqu'à minuit. Du coup, j'ai rien de prévu pour demain et j'ai envie de déconnecter. Vous faites quoi ?
+            </div>
+
+            <!-- Missatge 2 -->
+            <div class="bg-emerald-100 border-r-4 border-teal-600 rounded-xl p-3.5 max-w-[90%] sm:max-w-[80%] self-end shadow-sm text-sm">
+              <span class="block text-xs font-bold text-teal-800 mb-1">Chloé (17:35)</span>
+              Salut ! Franchement, ce soir j'ai trop la flemme de sortir, je suis crevée après l'entraînement de basket. 🏀 Par contre, demain après-midi, ça me dit bien de faire un truc ensemble ! On va aller au centre commercial ou on peut se balader au parc ?
+            </div>
+
+            <!-- Missatge 3 -->
+            <div class="bg-white border-l-4 border-amber-500 rounded-xl p-3.5 max-w-[90%] sm:max-w-[80%] shadow-sm text-sm">
+              <span class="block text-xs font-bold text-amber-700 mb-1">Inès (17:37)</span>
+              Moi aussi, je suis libre samedi aprem ! D'abord, on pourrait manger une crêpe près de la place centrale, et ensuite on va voir la nouvelle comédie au cinéma. Mon frère l'a vue mercredi et il a dit que c'était ouf ! 🎬
+            </div>
+
+            <!-- Missatge 4 -->
+            <div class="bg-white border-l-4 border-rose-500 rounded-xl p-3.5 max-w-[90%] sm:max-w-[80%] shadow-sm text-sm">
+              <span class="block text-xs font-bold text-rose-700 mb-1">Lina (17:40)</span>
+              Grave ! Je kiffe les crêpes au chocolat et j'adore cette actrice ! 😋 Mais je dois rentrer chez moi avant 20h parce que mes grands-parents viennent dîner. On se retrouve à 15h devant la gare ?
+            </div>
+
+            <!-- Missatge 5 -->
+            <div class="bg-emerald-100 border-r-4 border-teal-600 rounded-xl p-3.5 max-w-[90%] sm:max-w-[80%] self-end shadow-sm text-sm">
+              <span class="block text-xs font-bold text-teal-800 mb-1">Chloé (17:42)</span>
+              Carrément ! 15h devant la gare, c'est parfait pour moi. Finalement, ce week-end va être génial ! À demain les filles ! ✨
+            </div>
+          </div>
+        </div>
+
+        <!-- Boîte à outils A2 -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
+          <h3 class="text-base font-extrabold text-amber-900 mb-3.5">🗣️ Boîte à outils A2 : Langage des ados & Grammaire utile</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Avoir la flemme (de + inf.) :</strong> Tenir mandra. <em>(J'ai la flemme de sortir).</em>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Être crevé(e) :</strong> Estar rebentat/da, molt cansat/da.
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Ça me dit bien (de + inf.) :</strong> Em ve de gust / Em sembla bé.
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Grave ! / Carrément ! :</strong> Totalment! / I tant! (Acord entusiasta).
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">C'est ouf / Kiffer :</strong> És brutal / Encantar molt.
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Du coup / Par contre :</strong> Per tant / En canvi (connectors A2).
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Passé composé :</strong> Accions acabades al passat. <em>(J'ai passé deux examens).</em>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">Futur proche :</strong> Plans immediats (<em>aller</em> + inf.). <em>(On va voir un film).</em>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-amber-200/80">
+              <strong class="text-teal-900">D'abord / Ensuite / Finalement :</strong> Primer / Després / Finalment.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PESTANYA 3: BLOC 2 (5 ACTIVITATS INDIVIDUALS NIVELL A2)           -->
+      <!-- ================================================================= -->
+      <section id="tab-bloc2" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-bloc2">
+        <h2 class="text-lg sm:text-xl font-extrabold text-teal-900 pb-2.5 mb-4 border-b-2 border-slate-200">
+          📄 BLOC 2 : Activités individuelles — Niveau A2
+        </h2>
+
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 text-sm font-medium mb-5 flex flex-wrap items-center justify-between gap-2">
+          <span>👤 <strong>Treball individual (<span id="bloc2StudentName" class="underline font-bold">Júlia</span>) :</strong> Completa les 5 activitats i comprova els exercicis 1 i 3.</span>
+        </div>
+
+        <!-- ACTIVITAT 1: VRAI / FAUX + JUSTIFICACIÓ -->
+        <div class="border border-slate-200 rounded-xl p-5 mb-5 bg-white shadow-sm">
+          <h3 class="font-bold text-base text-teal-900 mb-3">1. Compréhension écrite : Vrai ou Faux ? Coche la bonne réponse et justifie avec une phrase du texte.</h3>
+
+          <div class="divide-y divide-dashed divide-slate-200 text-sm">
+            <div class="py-3">
+              <div class="font-medium text-slate-800">• Lina est fatiguée parce qu'elle a eu deux examens et s'est couchée tard. <span id="fb_vf1" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span></div>
+              <div class="flex flex-wrap items-center gap-4 mt-2">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf1" value="Vrai" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Vrai</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf1" value="Faux" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Faux</label>
+                <input type="text" id="just1" aria-label="Justification 1" placeholder="Justification en français..." oninput="saveStudentData()" class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="py-3">
+              <div class="font-medium text-slate-800">• Chloé veut sortir vendredi soir après son entraînement de basket. <span id="fb_vf2" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span></div>
+              <div class="flex flex-wrap items-center gap-4 mt-2">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf2" value="Vrai" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Vrai</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf2" value="Faux" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Faux</label>
+                <input type="text" id="just2" aria-label="Justification 2" placeholder="Justification en français..." oninput="saveStudentData()" class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="py-3">
+              <div class="font-medium text-slate-800">• Le frère d'Inès a déjà vu la nouvelle comédie et il l'a beaucoup aimée. <span id="fb_vf3" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span></div>
+              <div class="flex flex-wrap items-center gap-4 mt-2">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf3" value="Vrai" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Vrai</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf3" value="Faux" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Faux</label>
+                <input type="text" id="just3" aria-label="Justification 3" placeholder="Justification en français..." oninput="saveStudentData()" class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+              </div>
+            </div>
+
+            <div class="py-3 pb-0">
+              <div class="font-medium text-slate-800">• Lina peut rester avec ses amies toute la soirée de samedi. <span id="fb_vf4" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span></div>
+              <div class="flex flex-wrap items-center gap-4 mt-2">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf4" value="Vrai" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Vrai</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="vf4" value="Faux" onchange="saveStudentData()" class="w-4 h-4 accent-teal-600"> Faux</label>
+                <input type="text" id="just4" aria-label="Justification 4" placeholder="Justification en français..." oninput="saveStudentData()" class="flex-1 min-w-[220px] px-3 py-2 border border-slate-300 rounded-lg text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITAT 2: VOCABULARI I EXPRESSIONS -->
+        <div class="border border-slate-200 rounded-xl p-5 mb-5 bg-white shadow-sm">
+          <h3 class="font-bold text-base text-teal-900 mb-3">2. Vocabulaire : Retrouve et écris en français ces expressions du dialogue :</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label for="tr1" class="block font-medium text-slate-700 mb-1">• Per tant, no tinc res previst :</label>
+              <input type="text" id="tr1" placeholder="Écris en français..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+            <div>
+              <label for="tr2" class="block font-medium text-slate-700 mb-1">• En canvi, demà a la tarda em ve de gust fer alguna cosa :</label>
+              <input type="text" id="tr2" placeholder="Écris en français..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+            <div>
+              <label for="tr3" class="block font-medium text-slate-700 mb-1">• Va dir que era brutal :</label>
+              <input type="text" id="tr3" placeholder="Écris en français..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+            <div>
+              <label for="tr4" class="block font-medium text-slate-700 mb-1">• He de tornar a casa abans de les 20h :</label>
+              <input type="text" id="tr4" placeholder="Écris en français..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITAT 3: GRAMÀTICA I EXPRESSIONS A2 EN CONTEXT -->
+        <div class="border border-slate-200 rounded-xl p-5 mb-5 bg-white shadow-sm">
+          <h3 class="font-bold text-base text-teal-900 mb-3">3. Grammaire A2 et expressions en contexte : Choisis la bonne option.</h3>
+          <div class="divide-y divide-dashed divide-slate-200 text-sm">
+            <div class="py-3 leading-relaxed">
+              • Hier soir, je n'ai pas regardé la télé parce que
+              <select id="ctx1" aria-label="Grammaire 1" onchange="saveStudentData()" class="mx-1 px-2.5 py-1.5 border border-slate-300 rounded-lg font-semibold bg-white text-slate-900">
+                <option value="">-- Choisis --</option>
+                <option value="j'ai révisé">j'ai révisé</option>
+                <option value="je vais réviser">je vais réviser</option>
+                <option value="je révise">je révise</option>
+              </select>
+              pour mon examen de français.
+              <span id="fb_ctx1" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span>
+            </div>
+
+            <div class="py-3 leading-relaxed">
+              • Demain après-midi, mes amies et moi,
+              <select id="ctx2" aria-label="Grammaire 2" onchange="saveStudentData()" class="mx-1 px-2.5 py-1.5 border border-slate-300 rounded-lg font-semibold bg-white text-slate-900">
+                <option value="">-- Choisis --</option>
+                <option value="on va manger">on va manger</option>
+                <option value="on a mangé">on a mangé</option>
+                <option value="on mangeait">on mangeait</option>
+              </select>
+              des crêpes au centre-ville !
+              <span id="fb_ctx2" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span>
+            </div>
+
+            <div class="py-3 leading-relaxed">
+              • Ce soir je suis crevée, j'ai trop la flemme de sortir.
+              <select id="ctx3" aria-label="Grammaire 3" onchange="saveStudentData()" class="mx-1 px-2.5 py-1.5 border border-slate-300 rounded-lg font-semibold bg-white text-slate-900">
+                <option value="">-- Choisis --</option>
+                <option value="Par contre">Par contre</option>
+                <option value="D'abord">D'abord</option>
+                <option value="Parce que">Parce que</option>
+              </select>,
+              dimanche matin je suis libre !
+              <span id="fb_ctx3" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span>
+            </div>
+
+            <div class="py-3 pb-0 leading-relaxed">
+              • — On va au concert de notre chanteuse préférée ? —
+              <select id="ctx4" aria-label="Grammaire 4" onchange="saveStudentData()" class="mx-1 px-2.5 py-1.5 border border-slate-300 rounded-lg font-semibold bg-white text-slate-900">
+                <option value="">-- Choisis --</option>
+                <option value="Carrément ! Je kiffe">Carrément ! Je kiffe</option>
+                <option value="J'ai la flemme !">J'ai la flemme !</option>
+                <option value="Je suis crevée !">Je suis crevée !</option>
+              </select>
+              ses chansons !
+              <span id="fb_ctx4" class="ml-2 text-xs font-bold px-2 py-0.5 rounded" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITAT 4: TRANSFORMACIÓ I CONSTRUCCIÓ DE FRASES A2 -->
+        <div class="border border-slate-200 rounded-xl p-5 mb-5 bg-white shadow-sm">
+          <h3 class="font-bold text-base text-teal-900 mb-3">4. Construction de phrases (A2) : Remets les mots dans l'ordre ou transforme le temps verbal.</h3>
+          <div class="space-y-4 text-sm">
+            <div>
+              <label for="ord1" class="block mb-1">
+                • <strong>Remets dans l'ordre :</strong>
+                <span class="inline-block bg-slate-100 border border-slate-300 px-2.5 py-0.5 rounded font-mono text-xs ml-1">d'abord / On / se balader / peut / ensuite / et / un film / voir / .</span>
+              </label>
+              <input type="text" id="ord1" placeholder="Écris la phrase correcte..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+
+            <div>
+              <label for="ord2" class="block mb-1">
+                • <strong>Transforme au futur proche (<em>aller</em> + infinitif) :</strong> « Nous mangeons une glace et nous allons à la plage. »
+              </label>
+              <input type="text" id="ord2" placeholder="Demain, nous..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+
+            <div>
+              <label for="ord3" class="block mb-1">
+                • <strong>Transforme au passé composé :</strong> « Hier, je passe un examen et je rentre tard chez moi. »
+              </label>
+              <input type="text" id="ord3" placeholder="Hier, j'ai..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITAT 5: BROUILLON GUIDAT PER A LA MISSIÓ FINAL -->
+        <div class="border border-slate-200 rounded-xl p-5 mb-5 bg-white shadow-sm">
+          <h3 class="font-bold text-base text-teal-900 mb-3">5. Préparation de la mission finale (Brouillon guidé) :</h3>
+          <div class="space-y-4 text-sm">
+            <div>
+              <label for="prep1" class="block font-medium text-slate-700 mb-1">
+                • <strong>Idée 1 (Ta semaine / passé composé ou imparfait) :</strong> Explique brièvement pourquoi tu es fatiguée aujourd'hui (examens, sport, devoirs...).
+              </label>
+              <input type="text" id="prep1" placeholder="Ex : Cette semaine était intense, j'ai eu beaucoup de devoirs..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+            <div>
+              <label for="prep2" class="block font-medium text-slate-700 mb-1">
+                • <strong>Idée 2 (Tes propositions au futur proche) :</strong> Note deux activités que tu veux faire dimanche avec tes amies (avec <em>d'abord</em> et <em>ensuite</em>).
+              </label>
+              <input type="text" id="prep2" placeholder="Ex : D'abord, on va faire du shopping et ensuite on peut boire un chocolat chaud..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+            <div>
+              <label for="prep3" class="block font-medium text-slate-700 mb-1">
+                • <strong>Idée 3 (Rendez-vous et contrainte) :</strong> Précise l'heure, le lieu et une petite contrainte (ex. rentrer à une certaine heure).
+              </label>
+              <input type="text" id="prep3" placeholder="Ex : On se retrouve à 16h devant la bibliothèque, mais je dois rentrer à 19h30..." oninput="saveStudentData()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA D'AUTOCORRECCIÓ I PAS AL BLOC 3 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="checkQuiz()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-colors min-h-[44px] shadow-sm">
+              ✅ Comprova les activitats 1 i 3
+            </button>
+            <span id="scoreSummary" class="text-sm font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-xl" aria-live="polite">
+              Resultat : - / 8
+            </span>
+          </div>
+          <button type="button" onclick="switchTab('tab-bloc3')" class="bg-teal-800 hover:bg-teal-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-colors min-h-[44px] shadow-sm">
+            ➡️ Anar al Bloc 3 (Missió Final i PDF)
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PESTANYA 4: BLOC 3 (MISSIÓ FINAL INDIVIDUAL A2 + PDF ÚNIC)        -->
+      <!-- ================================================================= -->
+      <section id="tab-bloc3" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-bloc3">
+        <h2 class="text-lg sm:text-xl font-extrabold text-teal-900 pb-2.5 mb-4 border-b-2 border-slate-200">
+          ✍️ BLOC 3 : Mission Finale Individuelle — Organise ton dimanche !
+        </h2>
+
+        <!-- Consigna detallada -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-5 text-sm text-emerald-950">
+          <h3 class="font-extrabold text-base text-teal-900 mb-2">📱 Ta mission (Niveau A2 — 60 à 90 mots minimum)</h3>
+          <p class="mb-2.5">Tes amies t'ont écrit sur WhatsApp pour savoir ce que vous pouvez faire <strong>dimanche après-midi</strong>. Rédige une réponse complète et naturelle en français qui inclut :</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-800">
+            <li>Une salutation et une courte phrase sur ta semaine (au <strong>passé composé</strong> ou à l'<strong>imparfait</strong>).</li>
+            <li>Au moins <strong>deux activités</strong> proposées pour dimanche (au <strong>futur proche</strong> ou avec <em>on peut / on pourrait</em>).</li>
+            <li>Au moins <strong>3 expressions des ados</strong> de la <em>Boîte à outils</em> (<em>avoir la flemme, crevée, ça me dit bien, grave, carrément, kiffer, c'est ouf...</em>).</li>
+            <li>Des <strong>connecteurs</strong> (<em>du coup, par contre, d'abord, ensuite, finalement</em>), l'heure et le lieu du rendez-vous.</li>
+          </ul>
+        </div>
+
+        <!-- Àrea de redacció -->
+        <div class="bg-white border border-slate-300 rounded-xl overflow-hidden shadow-sm mb-6">
+          <div class="bg-teal-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-sm">✍️ Message de <span id="bloc3StudentName">Júlia</span> — Groupe « Les Copines 🔥 »</span>
+            <span id="wordCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-white/20 text-white" aria-live="polite">
+              0 / 60 mots minimum
+            </span>
+          </div>
+
+          <!-- Xips d'ajuda ràpida -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Inserir expressions útils">
+            <span class="text-xs font-bold text-slate-500 mr-1">Expressions A2 :</span>
+            <button type="button" onclick="insertExpression('Coucou les filles ! ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">Coucou les filles !</button>
+            <button type="button" onclick="insertExpression('J\'ai trop la flemme ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">J'ai trop la flemme</button>
+            <button type="button" onclick="insertExpression('Par contre, ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">Par contre,</button>
+            <button type="button" onclick="insertExpression('Ça me dit bien de ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">Ça me dit bien de</button>
+            <button type="button" onclick="insertExpression('D\'abord, on va ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">D'abord, on va</button>
+            <button type="button" onclick="insertExpression('Ensuite, ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">Ensuite,</button>
+            <button type="button" onclick="insertExpression('Carrément ! ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">Carrément !</button>
+            <button type="button" onclick="insertExpression('C\'est ouf ! ')" class="text-xs font-semibold bg-white hover:bg-emerald-50 text-teal-900 border border-slate-300 px-2.5 py-1 rounded-full transition-colors">C'est ouf !</button>
+          </div>
+
+          <div class="p-4">
+            <label for="finalText" class="sr-only">Rédige ton message final en français</label>
+            <textarea id="finalText" rows="8" oninput="onFinalTextInput()" placeholder="Écris ton message complet en français ici (minimum 60 mots)..." class="w-full p-3.5 border border-slate-300 rounded-xl text-sm sm:text-base leading-relaxed text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- DESCÀRREGA DE L'ÚNIC DOSSIER PDF -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="text-sm text-slate-700 max-w-xl">
+            <strong class="block text-teal-900 text-base mb-1">📤 Entrega única al Google Classroom</strong>
+            Quan hagis revisat les 5 activitats del Bloc 2 i la teva redacció del Bloc 3, descarrega el teu dossier individual en PDF i penja'l a la tasca del Classroom.
+          </div>
+          <button type="button" onclick="generateStudentPDF()" class="bg-gradient-to-r from-teal-800 to-emerald-700 hover:from-teal-700 hover:to-emerald-600 text-white font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all min-h-[48px] inline-flex items-center gap-2">
+            <span>📄 Descarrega el meu Dossier Final en PDF</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- NOTIFICACIÓ TOAST -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl text-sm font-semibold shadow-xl opacity-0 pointer-events-none translate-y-2 transition-all duration-200 z-50">
+    Desat ✓
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ESTAT GLOBAL, ALUMNAT (7 ALUMNES) I ESTADÍSTIQUES SILENCIOSES
+    // =========================================================================
+    const STORAGE_PREFIX = 'sa_weekend_a2_2026_';
+    let currentStudent = 'Júlia';
+    let toastTimer = null;
+
+    function getStats(student) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + 'stats_' + student);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            attempts: parsed.attempts || 0,
+            lastScore: parsed.lastScore !== undefined ? parsed.lastScore : null,
+            maxScore: 8,
+            pasteAttempts: parsed.pasteAttempts || 0
+          };
+        }
+      } catch (e) {
+        console.warn('Error llegint estadístiques:', e);
+      }
+      return { attempts: 0, lastScore: null, maxScore: 8, pasteAttempts: 0 };
+    }
+
+    function saveStats(student, stats) {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + 'stats_' + student, JSON.stringify(stats));
+      } catch (e) {
+        console.warn('Error desant estadístiques:', e);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 2. NAVEGACIÓ PER PESTANYES I CANVI D'ALUMNA
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', 'false');
+        btn.classList.remove('border-emerald-500', 'bg-white', 'text-teal-900', 'font-bold');
+        btn.classList.add('border-transparent', 'text-slate-600', 'font-semibold');
+      });
+
+      const targetPanel = document.getElementById(tabId);
+      const targetBtn = document.getElementById('btn-' + tabId);
+      if (targetPanel) targetPanel.classList.add('active');
+      if (targetBtn) {
+        targetBtn.setAttribute('aria-selected', 'true');
+        targetBtn.classList.add('border-emerald-500', 'bg-white', 'text-teal-900', 'font-bold');
+        targetBtn.classList.remove('border-transparent', 'text-slate-600', 'font-semibold');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function onStudentChange(studentName) {
+      currentStudent = studentName;
+      try {
+        localStorage.setItem(STORAGE_PREFIX + 'active_student', studentName);
+      } catch (e) {}
+
+      document.getElementById('bloc2StudentName').textContent = studentName;
+      document.getElementById('bloc3StudentName').textContent = studentName;
+      loadStudentData();
+      showToast(`Sessió carregada : ${studentName}`);
+    }
+
+    // =========================================================================
+    // 3. AUTODESAT I CÀRREGA DE DADES PER ALUMNA
+    // =========================================================================
+    const TEXT_FIELDS = [
+      'just1', 'just2', 'just3', 'just4',
+      'tr1', 'tr2', 'tr3', 'tr4',
+      'ctx1', 'ctx2', 'ctx3', 'ctx4',
+      'ord1', 'ord2', 'ord3',
+      'prep1', 'prep2', 'prep3',
+      'finalText'
+    ];
+    const RADIO_FIELDS = ['vf1', 'vf2', 'vf3', 'vf4'];
+
+    function saveStudentData() {
+      const data = {};
+      RADIO_FIELDS.forEach(name => {
+        data[name] = document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+      });
+      TEXT_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) data[id] = el.value;
+      });
+      try {
+        localStorage.setItem(STORAGE_PREFIX + 'data_' + currentStudent, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Error desant dades:', e);
+      }
+    }
+
+    function loadStudentData() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'data_' + currentStudent) || '{}');
+      } catch (e) {}
+
+      RADIO_FIELDS.forEach(name => {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+          radio.checked = (radio.value === saved[name]);
+        });
+      });
+
+      TEXT_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = saved[id] || '';
+      });
+
+      // Neteja etiquetes visuals de feedback en canviar d'alumna
+      ['vf1', 'vf2', 'vf3', 'vf4', 'ctx1', 'ctx2', 'ctx3', 'ctx4'].forEach(id => {
+        const fb = document.getElementById('fb_' + id);
+        if (fb) {
+          fb.textContent = '';
+          fb.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded';
+        }
+      });
+
+      updateScoreUI();
+      updateWordCount();
+    }
+
+    // =========================================================================
+    // 4. AUTOCORRECCIÓ (ACTIVITATS 1 I 3) — 8 PUNTS
+    // =========================================================================
+    function updateScoreUI() {
+      const stats = getStats(currentStudent);
+      const scoreText = stats.lastScore !== null ? `${stats.lastScore} / 8` : '- / 8';
+      document.getElementById('scoreSummary').textContent = `Resultat : ${scoreText}`;
+    }
+
+    function checkQuiz() {
+      const vfAnswers = {
+        vf1: 'Vrai',
+        vf2: 'Faux',
+        vf3: 'Vrai',
+        vf4: 'Faux'
+      };
+      const ctxAnswers = {
+        ctx1: "j'ai révisé",
+        ctx2: "on va manger",
+        ctx3: "Par contre",
+        ctx4: "Carrément ! Je kiffe"
+      };
+
+      let score = 0;
+
+      // Comprovació Activitat 1
+      Object.keys(vfAnswers).forEach(name => {
+        const val = document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+        const fb = document.getElementById('fb_' + name);
+        if (val === vfAnswers[name]) {
+          score++;
+          fb.textContent = '✓ Correcte';
+          fb.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        } else {
+          fb.textContent = val ? '✗ Revisa el text' : '✗ Sense respondre';
+          fb.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+        }
+      });
+
+      // Comprovació Activitat 3
+      Object.keys(ctxAnswers).forEach(id => {
+        const val = document.getElementById(id).value;
+        const fb = document.getElementById('fb_' + id);
+        if (val === ctxAnswers[id]) {
+          score++;
+          fb.textContent = '✓ Correcte';
+          fb.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        } else {
+          fb.textContent = val ? '✗ Revisa el text' : '✗ Sense respondre';
+          fb.className = 'ml-2 text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+        }
+      });
+
+      const stats = getStats(currentStudent);
+      stats.attempts += 1;
+      stats.lastScore = score;
+      saveStats(currentStudent, stats);
+      updateScoreUI();
+      showToast(`Resultat comprovat : ${score} / 8`);
+    }
+
+    // =========================================================================
+    // 5. BLOC 3: COMPTADOR DE PARAULES I XIPS D'EXPRESSIONS
+    // =========================================================================
+    function countWords(str) {
+      const cleaned = String(str || '').trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).filter(Boolean).length;
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('finalText').value;
+      const words = countWords(text);
+      const badge = document.getElementById('wordCountBadge');
+      badge.textContent = `${words} / 60 mots minimum`;
+      if (words >= 60) {
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-400 text-teal-950';
+      } else {
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-white/20 text-white';
+      }
+    }
+
+    function onFinalTextInput() {
+      saveStudentData();
+      updateWordCount();
+    }
+
+    function insertExpression(expr) {
+      const textarea = document.getElementById('finalText');
+      const start = textarea.selectionStart || textarea.value.length;
+      const end = textarea.selectionEnd || textarea.value.length;
+      const current = textarea.value;
+      textarea.value = current.slice(0, start) + expr + current.slice(end);
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = start + expr.length;
+      onFinalTextInput();
+    }
+
+    // =========================================================================
+    // 6. PROTECCIÓ SILENCIOSA CONTRA COPIAR / ENGANXAR
+    // =========================================================================
+    function registerBlockedPaste() {
+      const stats = getStats(currentStudent);
+      stats.pasteAttempts += 1;
+      saveStats(currentStudent, stats);
+      showToast('Escriu la resposta amb el teclat ⌨️');
+    }
+
+    function attachAntiPasteProtection() {
+      document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+        el.addEventListener('paste', (e) => {
+          e.preventDefault();
+          registerBlockedPaste();
+        });
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          registerBlockedPaste();
+        });
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+        });
+        el.addEventListener('keydown', (e) => {
+          const isPasteShortcut = ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') ||
+                                  (e.shiftKey && e.key === 'Insert');
+          if (isPasteShortcut) {
+            e.preventDefault();
+            registerBlockedPaste();
+          }
+        });
+        el.addEventListener('beforeinput', (e) => {
+          if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') {
+            e.preventDefault();
+            registerBlockedPaste();
+          }
+        });
+      });
+
+      const modelDoc = document.getElementById('modelDocument');
+      if (modelDoc) {
+        modelDoc.addEventListener('copy', (e) => e.preventDefault());
+        modelDoc.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+    }
+
+    // =========================================================================
+    // 7. GENERACIÓ DE L'ÚNIC DOSSIER FINAL EN PDF (jsPDF)
+    // =========================================================================
+    function cleanForPDF(text) {
+      // Elimina emojis incompatibles amb la font estàndard de jsPDF conservant accents catalans i francesos
+      return String(text || '-')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/\r\n/g, '\n')
+        .trim() || '-';
+    }
+
+    function generateStudentPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Error carregant el generador de PDF. Revisa la connexió.');
+        return;
+      }
+
+      try {
+        saveStudentData();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const stats = getStats(currentStudent);
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'data_' + currentStudent) || '{}');
+        } catch (e) {}
+
+        const wordCount = countWords(data.finalText || '');
+        const nowStr = new Date().toLocaleString('ca-ES', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const margin = 16;
+        const maxWidth = 178;
+        let y = 18;
+
+        function ensureSpace(needed = 12) {
+          if (y + needed > 280) {
+            doc.addPage();
+            y = 18;
+          }
+        }
+
+        function addSectionHeading(title) {
+          ensureSpace(16);
+          y += 3;
+          doc.setFillColor(236, 253, 245);
+          doc.setDrawColor(167, 243, 208);
+          doc.roundedRect(margin, y - 5, maxWidth, 9, 2, 2, 'FD');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10.5);
+          doc.setTextColor(17, 94, 89);
+          doc.text(cleanForPDF(title), margin + 3, y + 1);
+          y += 9;
+          doc.setTextColor(15, 23, 42);
+        }
+
+        function addLine(label, value) {
+          const fullText = label ? `${label} ${cleanForPDF(value)}` : cleanForPDF(value);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          const lines = doc.splitTextToSize(fullText, maxWidth - 2);
+          ensureSpace(lines.length * 4.8 + 3);
+          doc.text(lines, margin + 2, y);
+          y += lines.length * 4.8 + 1.5;
+        }
+
+        // --- CAPÇALERA ---
+        doc.setFillColor(17, 94, 89);
+        doc.rect(0, 0, 210, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14.5);
+        doc.text('Mission A2 : « On sort ce week-end ? » — Dossier Final', margin, 12);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text(`Alumna : ${currentStudent}   |   Nivell : A2   |   Data : ${nowStr}`, margin, 20);
+        y = 36;
+
+        // --- RESUM DE SEGUIMENT PER AL PROFESSORAT ---
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(margin, y - 4, maxWidth, 24, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text('Resum de seguiment (Registre automàtic per al professorat) :', margin + 3, y + 1);
+        doc.setFont('helvetica', 'normal');
+        const scoreDisplay = stats.lastScore !== null ? `${stats.lastScore} / 8` : 'No comprovat (- / 8)';
+        doc.text(`• Autocorrecció (Act. 1 i 3) : ${scoreDisplay}   |   Intents reals de comprovació : ${stats.attempts}`, margin + 3, y + 7.5);
+        doc.text(`• Extensió de la producció final (Bloc 3) : ${wordCount} paraules (mínim 60)`, margin + 3, y + 13);
+        doc.text(`• Intents bloquejats d'enganxar text : ${stats.pasteAttempts}`, margin + 3, y + 18.5);
+        y += 27;
+
+        // --- BLOC 2: 5 ACTIVITATS INDIVIDUALS ---
+        addSectionHeading(`BLOC 2 : Activités individuelles A2 (${currentStudent})`);
+        addLine('1. Vrai / Faux Q1 :', `${data.vf1 || '-'} — Justif : ${data.just1 || '-'}`);
+        addLine('1. Vrai / Faux Q2 :', `${data.vf2 || '-'} — Justif : ${data.just2 || '-'}`);
+        addLine('1. Vrai / Faux Q3 :', `${data.vf3 || '-'} — Justif : ${data.just3 || '-'}`);
+        addLine('1. Vrai / Faux Q4 :', `${data.vf4 || '-'} — Justif : ${data.just4 || '-'}`);
+        addLine('2. Vocabulaire :', `1) ${data.tr1 || '-'} | 2) ${data.tr2 || '-'} | 3) ${data.tr3 || '-'} | 4) ${data.tr4 || '-'}`);
+        addLine('3. Grammaire A2 :', `1) ${data.ctx1 || '-'} | 2) ${data.ctx2 || '-'} | 3) ${data.ctx3 || '-'} | 4) ${data.ctx4 || '-'}`);
+        addLine('4. Construction 1 :', data.ord1);
+        addLine('4. Futur proche :', data.ord2);
+        addLine('4. Passé composé :', data.ord3);
+        addLine('5. Brouillon (Idée 1) :', data.prep1);
+        addLine('5. Brouillon (Idée 2) :', data.prep2);
+        addLine('5. Brouillon (Idée 3) :', data.prep3);
+
+        // --- BLOC 3: MISSIÓ FINAL INDIVIDUAL ---
+        addSectionHeading(`BLOC 3 : Mission Finale Individuelle (${wordCount} mots)`);
+        const finalParagraphs = cleanForPDF(data.finalText || 'Cap text redactat.').split('\n');
+        finalParagraphs.forEach(p => {
+          if (p.trim()) addLine('', p.trim());
+        });
+
+        const safeName = currentStudent.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const fileName = `SA_Weekend_A2_${safeName}.pdf`;
+        doc.save(fileName);
+        showToast(`PDF generat : ${fileName} 📄`);
+      } catch (err) {
+        console.error('Error generant el PDF:', err);
+        showToast('Hi ha hagut un error generant el PDF.');
+      }
+    }
+
+    // =========================================================================
+    // 8. INICIALITZACIÓ
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedStudent = localStorage.getItem(STORAGE_PREFIX + 'active_student');
+        if (savedStudent) {
+          currentStudent = savedStudent;
+          document.getElementById('globalStudentSelect').value = savedStudent;
+        }
+      } catch (e) {}
+
+      document.getElementById('bloc2StudentName').textContent = currentStudent;
+      document.getElementById('bloc3StudentName').textContent = currentStudent;
+      loadStudentData();
+      attachAntiPasteProtection();
+    });
+  </script>
+</body>
+</html>
